@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reepad — Baca & Tulis Novel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header id="main-header">
+        <div class="header-inner">
+            <div class="logo" onclick="showSlide('home')">
+                <span class="logo-mark">R</span>
+                <span class="logo-text">eepad</span>
+            </div>
+            <nav class="main-nav" id="main-nav">
+                <a onclick="showSlide('home')" id="nav-home" class="nav-link active">Beranda</a>
+                <a onclick="showSlide('read')" id="nav-read" class="nav-link">Baca Novel</a>
+                <a onclick="showSlide('create')" id="nav-create" class="nav-link" style="display:none;">Buat Novel</a>
+            </nav>
+            <div class="header-right">
+                <button class="btn-primary" id="login-btn" onclick="openLoginModal()">Masuk</button>
+                <div class="user-pill" id="user-pill" style="display:none;" onclick="toggleDropdown()">
+                    <div class="user-avatar-sm" id="user-avatar-sm">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span id="username-display"></span>
+                    <span class="role-pill" id="role-pill"></span>
+                    <i class="fas fa-chevron-down chev"></i>
+                </div>
+                <div class="dropdown" id="dropdown">
+                    <a class="dropdown-item" onclick="showSlide('profile'); closeDropdown()"><i class="fas fa-user"></i> Profil Saya</a>
+                    <a class="dropdown-item" onclick="showSlide('settings'); closeDropdown()"><i class="fas fa-sliders"></i> Pengaturan</a>
+                    <a class="dropdown-item" onclick="openPhotoModal(); closeDropdown()"><i class="fas fa-camera"></i> Ganti Foto</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item danger" onclick="logout()"><i class="fas fa-arrow-right-from-bracket"></i> Keluar</a>
+                </div>
+                <button class="hamburger" id="hamburger" onclick="toggleMobileNav()">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+        <div class="mobile-nav" id="mobile-nav">
+            <a onclick="showSlide('home'); closeMobileNav()">Beranda</a>
+            <a onclick="showSlide('read'); closeMobileNav()">Baca Novel</a>
+            <a id="mobile-create" onclick="showSlide('create'); closeMobileNav()" style="display:none;">Buat Novel</a>
+            <a id="mobile-profile" onclick="showSlide('profile'); closeMobileNav()" style="display:none;">Profil Saya</a>
+            <a id="mobile-settings" onclick="showSlide('settings'); closeMobileNav()" style="display:none;">Pengaturan</a>
+            <a id="mobile-logout" onclick="logout(); closeMobileNav()" style="display:none;" class="mobile-logout">Keluar</a>
+        </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast"></div>
+
+    <!-- LOGIN MODAL -->
+    <div class="modal-overlay" id="login-modal" onclick="handleModalOutsideClick(event, 'login-modal')">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeLoginModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-header">
+                <div class="modal-logo">R</div>
+                <h2 id="modal-title">Selamat Datang</h2>
+                <p id="modal-sub">Masuk untuk mulai membaca dan menulis</p>
+            </div>
+            <div class="role-tabs" id="role-tabs">
+                <button class="role-tab active" onclick="selectRole('reader')" id="tab-reader">
+                    <i class="fas fa-book-open"></i> Pembaca
+                </button>
+                <button class="role-tab" onclick="selectRole('author')" id="tab-author">
+                    <i class="fas fa-feather-pointed"></i> Penulis
+                </button>
+            </div>
+            <div class="msg" id="login-msg"></div>
+            <form id="login-form">
+                <div class="field">
+                    <label>Nama Pengguna</label>
+                    <input type="text" id="inp-username" class="inp" placeholder="nama_pengguna" required autocomplete="username">
+                </div>
+                <div class="field">
+                    <label>Kata Sandi</label>
+                    <div class="inp-wrap">
+                        <input type="password" id="inp-password" class="inp" placeholder="minimal 6 karakter" required autocomplete="current-password">
+                        <button type="button" class="eye-btn" onclick="togglePassword()"><i class="fas fa-eye" id="eye-icon"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit" id="btn-submit">Masuk</button>
+            </form>
+            <p class="modal-footer-text">
+                <span id="footer-toggle-text">Belum punya akun?</span>
+                <a onclick="toggleRegisterMode()" id="footer-toggle-link">Daftar sekarang</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- PHOTO MODAL -->
+    <div class="modal-overlay" id="photo-modal" onclick="handleModalOutsideClick(event, 'photo-modal')">
+        <div class="modal-box" style="max-width:400px;">
+            <button class="modal-close" onclick="closePhotoModal()"><i class="fas fa-times"></i></button>
+            <h2 style="margin-bottom:20px;">Ganti Foto Profil</h2>
+            <div class="photo-preview-wrap">
+                <div class="photo-preview" id="photo-preview">
+                    <i class="fas fa-user" style="font-size:2.5rem;color:var(--cream-dark);"></i>
+                </div>
+                <button class="upload-circle-btn" onclick="document.getElementById('photo-file').click()">
+                    <i class="fas fa-camera"></i>
+                </button>
+            </div>
+            <input type="file" id="photo-file" accept="image/*" style="display:none;" onchange="previewPhoto(this)">
+            <p style="text-align:center;color:var(--gray-mid);font-size:0.85rem;margin:10px 0 20px;">Format JPG atau PNG, maksimal 2MB</p>
+            <button class="btn-submit" onclick="savePhoto()">Simpan Foto</button>
+        </div>
+    </div>
+
+    <!-- NOVEL READER MODAL -->
+    <div class="modal-overlay" id="reader-modal">
+        <div class="reader-box">
+            <div class="reader-topbar">
+                <div>
+                    <div class="reader-book-title" id="reader-book-title">Judul Novel</div>
+                    <div class="reader-chapter-label" id="reader-chapter-label">Bab 1</div>
+                </div>
+                <div class="reader-actions">
+                    <button class="reader-close-btn" onclick="closeReader()"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="reader-body">
+                <div class="reader-text" id="reader-text"></div>
+                <div class="reader-nav">
+                    <button class="reader-nav-btn" id="btn-prev" onclick="prevChapter()"><i class="fas fa-chevron-left"></i> Sebelumnya</button>
+                    <span id="chapter-indicator">Bab 1</span>
+                    <button class="reader-nav-btn" id="btn-next" onclick="nextChapter()">Selanjutnya <i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="comments-area">
+                    <h4 class="comments-heading"><i class="fas fa-comments"></i> Komentar</h4>
+                    <div class="comments-list" id="comments-list"></div>
+                    <div class="comment-form" id="comment-form">
+                        <textarea id="comment-inp" class="comment-inp" placeholder="Tulis komentar kamu..." rows="2"></textarea>
+                        <button class="btn-comment-send" onclick="submitComment()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE NOVEL CONFIRM -->
+    <div class="modal-overlay" id="delete-modal" onclick="handleModalOutsideClick(event,'delete-modal')">
+        <div class="modal-box" style="max-width:380px;text-align:center;">
+            <div style="font-size:3rem;margin-bottom:15px;">🗑️</div>
+            <h3>Hapus Novel?</h3>
+            <p style="color:var(--gray-mid);margin:10px 0 25px;">Tindakan ini tidak bisa dibatalkan.</p>
+            <div style="display:flex;gap:10px;justify-content:center;">
+                <button class="btn-outline" onclick="closeDeleteModal()">Batal</button>
+                <button class="btn-danger" id="btn-confirm-delete" onclick="confirmDelete()">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDES CONTAINER -->
+    <main class="main-wrap">
+
+        <!-- BERANDA -->
+        <div id="slide-home" class="slide active">
+            <section class="hero-section">
+                <div class="hero-bg" id="hero-bg"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <div class="hero-tag">Platform Novel Indonesia</div>
+                    <h1 class="hero-title">Jelajahi Dunia<br>dalam Setiap <em>Kata</em></h1>
+                    <p class="hero-desc">Temukan ribuan cerita yang menakjubkan, atau mulai tulis kisahmu sendiri.</p>
+                    <div class="hero-ctas">
+                        <button class="btn-primary large" onclick="showSlide('read')">
+                            <i class="fas fa-book-open"></i> Mulai Membaca
+                        </button>
+                        <button class="btn-ghost large" onclick="openLoginModal()" id="hero-write-btn">
+                            <i class="fas fa-feather"></i> Mulai Menulis
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-dots" id="hero-dots"></div>
+            </section>
+
+            <section class="section">
+                <div class="section-header">
+                    <h2>Novel Terbaru</h2>
+                    <div class="genre-filter-wrap">
+                        <select class="genre-select" id="home-genre-filter" onchange="renderHomeBooks()">
+                            <option value="all">Semua Genre</option>
+                            <option value="Romantis">Romantis</option>
+                            <option value="Fantasi">Fantasi</option>
+                            <option value="Misteri">Misteri</option>
+                            <option value="Petualangan">Petualangan</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="books-grid" id="home-books-grid"></div>
+            </section>
+        </div>
+
+        <!-- BACA NOVEL -->
+        <div id="slide-read" class="slide">
+            <div class="page-header">
+                <h2>📖 Baca Novel</h2>
+                <select class="genre-select" id="read-genre-filter" onchange="renderReadBooks()">
+                    <option value="all">Semua Genre</option>
+                    <option value="Romantis">Romantis</option>
+                    <option value="Fantasi">Fantasi</option>
+                    <option value="Misteri">Misteri</option>
+                    <option value="Petualangan">Petualangan</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                </select>
+            </div>
+            <div class="books-grid" id="read-books-grid"></div>
+        </div>
+
+        <!-- BUAT NOVEL -->
+        <div id="slide-create" class="slide">
+            <div class="page-header">
+                <h2>✍️ Buat Novel Baru</h2>
+            </div>
+            <div class="form-card">
+                <form id="novel-form">
+                    <div class="field">
+                        <label>Judul Novel <span class="required">*</span></label>
+                        <input type="text" id="novel-title" class="inp" placeholder="Masukkan judul novel yang menarik" required maxlength="100">
+                    </div>
+                    <div class="field">
+                        <label>Nama Penulis <span class="required">*</span></label>
+                        <input type="text" id="novel-author" class="inp" placeholder="Nama pena atau nama asli" required maxlength="60">
+                    </div>
+                    <div class="field">
+                        <label>Genre <span class="required">*</span></label>
+                        <select id="novel-genre" class="inp" required>
+                            <option value="">Pilih genre...</option>
+                            <option value="Romantis">Romantis</option>
+                            <option value="Fantasi">Fantasi</option>
+                            <option value="Misteri">Misteri</option>
+                            <option value="Petualangan">Petualangan</option>
+                            <option value="Drama">Drama</option>
+                            <option value="Fiksi Ilmiah">Fiksi Ilmiah</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Cover Novel</label>
+                        <div class="cover-upload-area" id="cover-upload-area" onclick="document.getElementById('cover-file').click()">
+                            <i class="fas fa-image cover-upload-icon"></i>
+                            <p>Klik untuk unggah gambar cover</p>
+                            <small>JPG, PNG — Maksimal 2MB</small>
+                        </div>
+                        <div class="cover-preview-wrap" id="cover-preview-wrap" style="display:none;">
+                            <img id="cover-preview-img" src="" alt="Cover Preview">
+                            <button type="button" class="remove-cover-btn" onclick="removeCover()"><i class="fas fa-times"></i></button>
+                        </div>
+                        <input type="file" id="cover-file" accept="image/*" style="display:none;" onchange="previewCover(this)">
+                    </div>
+                    <div class="field">
+                        <label>Sinopsis <span class="required">*</span></label>
+                        <textarea id="novel-synopsis" class="inp" placeholder="Tulis sinopsis singkat novel kamu (akan ditampilkan di halaman daftar novel)..." rows="3" required maxlength="300"></textarea>
+                        <small class="char-count" id="synopsis-count">0/300 karakter</small>
+                    </div>
+                    <div class="field">
+                        <label>Isi Bab Pertama <span class="required">*</span></label>
+                        <textarea id="novel-content" class="inp large" placeholder="Tulis bab pertama novelmu di sini. Ceritakan dengan sepenuh hati..." required minlength="100"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" onclick="showSlide('home')">Batal</button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i> Simpan Novel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- PROFIL -->
+        <div id="slide-profile" class="slide">
+            <div class="profile-hero">
+                <div class="profile-avatar-large" id="profile-avatar-large">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="profile-identity">
+                    <h2 id="profile-uname"></h2>
+                    <div class="profile-meta">
+                        <span class="role-badge" id="profile-role-badge"></span>
+                        <span id="profile-email-display" style="color:var(--gray-mid);font-size:0.85rem;"></span>
+                    </div>
+                    <p id="profile-bio" style="margin-top:8px;color:var(--gray-mid);font-style:italic;font-size:0.9rem;"></p>
+                    <div class="profile-stats">
+                        <div class="pstat"><div class="pstat-val" id="st-read">0</div><div class="pstat-lbl">Dibaca</div></div>
+                        <div class="pstat"><div class="pstat-val" id="st-liked">0</div><div class="pstat-lbl">Disukai</div></div>
+                        <div class="pstat"><div class="pstat-val" id="st-written">0</div><div class="pstat-lbl">Ditulis</div></div>
+                    </div>
+                    <button class="btn-outline small" onclick="openPhotoModal()" style="margin-top:12px;">
+                        <i class="fas fa-camera"></i> Ganti Foto
+                    </button>
+                </div>
+            </div>
+            <div class="profile-tabs">
+                <button class="ptab active" onclick="switchTab('history', this)">Riwayat Baca</button>
+                <button class="ptab" onclick="switchTab('liked', this)">Disukai</button>
+                <button class="ptab" id="tab-works-btn" onclick="switchTab('works', this)" style="display:none;">Karya Saya</button>
+            </div>
+            <div id="tab-history" class="tab-panel active">
+                <div class="books-grid" id="history-grid"></div>
+            </div>
+            <div id="tab-liked" class="tab-panel">
+                <div class="books-grid" id="liked-grid"></div>
+            </div>
+            <div id="tab-works" class="tab-panel">
+                <div class="books-grid" id="works-grid"></div>
+            </div>
+        </div>
+
+        <!-- PENGATURAN -->
+        <div id="slide-settings" class="slide">
+            <div class="page-header">
+                <h2>⚙️ Pengaturan Akun</h2>
+            </div>
+            <div class="form-card" style="max-width:560px;">
+                <form id="settings-form">
+                    <div class="field">
+                        <label>Nama Pengguna</label>
+                        <input type="text" id="s-username" class="inp" required>
+                    </div>
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="email" id="s-email" class="inp" placeholder="email@contoh.com">
+                    </div>
+                    <div class="field">
+                        <label>Bio</label>
+                        <textarea id="s-bio" class="inp" placeholder="Ceritakan sedikit tentang dirimu..." rows="3"></textarea>
+                    </div>
+                    <div class="field">
+                        <label>Kata Sandi Baru <small style="color:var(--gray-mid);">(kosongkan jika tidak diubah)</small></label>
+                        <input type="password" id="s-password" class="inp" placeholder="Minimal 6 karakter">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-outline" onclick="showSlide('profile')">Batal</button>
+                        <button type="submit" class="btn-primary"><i class="fas fa-check"></i> Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-logo">Reepad</div>
+                <p>Platform membaca dan menulis novel terbaik di Indonesia.</p>
+            </div>
+            <div class="footer-social">
+                <a href="https://www.facebook.com/share/1HGLGdPUEE/" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="https://www.instagram.com/jojo_ansyaa4/" target="_blank"><i class="fab fa-instagram"></i></a>
+                <a href="https://www.youtube.com/channel/UCQIKYM1T-HHSCYoRkPRnmbg" target="_blank"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="footer-copy">&copy; 2026 Reepad. Semua hak dilindungi.</div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
